@@ -12,5 +12,7 @@
   "mode_halves": "Left/right half-screen buttons only",
   "apply": "Apply selection",
   "preview": "Preview",
-  "mode_none": "No customization"
+  "mode_none": "Default buttons only",
+  "chrome_titlebar": "Extra titlebar in Chrome",
+  "chrome_titlebar_description": "Adds the Hyprland titlebar above Chrome’s tabs on floating workspaces."
 }

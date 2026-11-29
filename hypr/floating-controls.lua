@@ -3,9 +3,18 @@ local titlebars = "/usr/lib/omarchy-hyprland-titlebars/titlebars.so"
 local mode = "both"
 local settings = io.open(os.getenv("HOME") .. "/.local/share/omarchy-floating-controls/settings.json", "r")
 if settings then
-  local value = (settings:read(1024) or ""):match('"mode"%s*:%s*"([a-z]+)"')
+  local saved = settings:read(1024) or ""
   settings:close()
+  local value = saved:match('"mode"%s*:%s*"([a-z]+)"')
   if value == "workspace" or value == "halves" or value == "none" then mode = value end
+  -- Omarchy reads this exclusion when it initializes floating-workspace titlebars.
+  if saved:match('"chrome_titlebar"%s*:%s*true%s*[,}]') and type(o.self_framed_apps) == "string" then
+    o.self_framed_apps = o.self_framed_apps:gsub(
+      "%(google%-%)%?%[cC%]hrom%(e|ium%)",
+      "(google-)?[cC]hromium",
+      1
+    )
+  end
 end
 local old_load = hl.plugin.load
 hl.plugin.load = function(path, ...)

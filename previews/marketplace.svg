@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640" role="img" aria-labelledby="title desc">
+  <title id="title">Floating Controls</title>
+  <desc id="desc">Two monitors show a window snapped to the left half and to the right half.</desc>
+  <defs>
+    <pattern id="idle" width="14" height="14" patternUnits="userSpaceOnUse">
+      <path d="m-7 7 14-14M0 14 14 0m-7 21 14-14" stroke="#323B3D" stroke-width="1.5"/>
+    </pattern>
+    <g id="display">
+      <rect width="456" height="196" fill="#171D1F" stroke="#647274" stroke-width="2"/>
+      <path d="M228 0v196" stroke="#647274" stroke-width="2" stroke-dasharray="4 6"/>
+    </g>
+    <g id="window">
+      <rect width="228" height="196" fill="#22292A" stroke="currentColor" stroke-width="2"/>
+      <path d="M0 0h228v40H0z" fill="currentColor"/>
+      <path d="M15 20h51" stroke="#141719" stroke-width="3"/>
+      <path d="M18 66h190M18 89h113M18 138h150" stroke="currentColor" stroke-opacity=".23" stroke-width="2"/>
+      <path d="M157 20h9m10-4h8v8h-8zm21 0 8 8m0-8-8 8" fill="none" stroke="#141719" stroke-width="2"/>
+    </g>
+  </defs>
+
+  <rect width="1280" height="640" fill="#141719"/>
+  <path d="M56 52h1168M56 584h1168" stroke="#445050"/>
+  <path d="M56 52h45m1078 0h45M56 584h45m1078 0h45" stroke="#98A7A4" stroke-width="2"/>
+
+  <g transform="translate(72 72)">
+    <g fill="#F5B861">
+      <path d="M12 28 40 12v32z"/>
+      <path d="M48 12h32v32H48zM64 16v24h12V16z" fill-rule="evenodd"/>
+    </g>
+    <g fill="#79CEBA">
+      <path d="M84 68 56 52v32z"/>
+      <path d="M16 52h32v32H16zM20 56v24h12V56z" fill-rule="evenodd"/>
+    </g>
+  </g>
+  <g fill="#F1EDE2" font-family="JetBrainsMono Nerd Font, monospace">
+    <text x="187" y="129" font-size="55" font-weight="700" letter-spacing="-2.4">Floating Controls</text>
+    <text x="190" y="166" font-size="20" fill="#BCC7C3">Move windows across workspaces and snap them to either side.</text>
+  </g>
+
+  <g transform="translate(72 212)">
+    <rect width="546" height="334" fill="#1B2122" stroke="#465050"/>
+    <path d="M0 0h546" stroke="#F5B861" stroke-width="3"/>
+    <path d="m45 45 16-11v22z" fill="#F5B861"/>
+    <text x="78" y="54" fill="#F5B861" font-family="JetBrainsMono Nerd Font, monospace" font-size="26" font-weight="700">Snap left</text>
+    <g transform="translate(45 95)" style="color:#F5B861">
+      <use href="#display"/>
+      <rect x="229" y="1" width="226" height="194" fill="url(#idle)"/>
+      <use href="#window"/>
+    </g>
+  </g>
+
+  <g transform="translate(662 212)">
+    <rect width="546" height="334" fill="#1B2122" stroke="#465050"/>
+    <path d="M0 0h546" stroke="#79CEBA" stroke-width="3"/>
+    <path d="m61 45-16-11v22z" fill="#79CEBA"/>
+    <text x="78" y="54" fill="#79CEBA" font-family="JetBrainsMono Nerd Font, monospace" font-size="26" font-weight="700">Snap right</text>
+    <g transform="translate(45 95)" style="color:#79CEBA">
+      <use href="#display"/>
+      <rect x="1" y="1" width="226" height="194" fill="url(#idle)"/>
+      <use href="#window" x="228"/>
+    </g>
+  </g>
+</svg>

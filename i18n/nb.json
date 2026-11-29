@@ -12,5 +12,7 @@
   "mode_halves": "Bare venstre/høyre skjermhalvdel",
   "apply": "Bruk valget",
   "preview": "Forhåndsvisning",
-  "mode_none": "Ingen tilpasning"
+  "mode_none": "Bare standardknappene",
+  "chrome_titlebar": "Ekstra tittellinje i Chrome",
+  "chrome_titlebar_description": "Legger Hyprland-tittellinjen over fanene i Chrome på flytende arbeidsområder."
 }

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" role="img" aria-labelledby="title">
+  <title id="title">Floating Controls</title>
+  <rect width="96" height="96" fill="#141719"/>
+  <g fill="#F5B861">
+    <path d="M12 28 40 12v32z"/>
+    <path d="M48 12h32v32H48zM64 16v24h12V16z" fill-rule="evenodd"/>
+  </g>
+  <g fill="#79CEBA">
+    <path d="M84 68 56 52v32z"/>
+    <path d="M16 52h32v32H16zM20 56v24h12V56z" fill-rule="evenodd"/>
+  </g>
+</svg>

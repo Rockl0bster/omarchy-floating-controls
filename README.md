@@ -1,11 +1,13 @@
 # Omarchy Floating Controls
 
+<img src="logo.svg" alt="Floating Controls logo" width="96" height="96">
+
 Mouse-friendly window controls for Omarchy’s **floating workspace mode**.
 Adds previous/next workspace and left/right half-screen buttons to Omarchy’s
 native titlebars. Existing minimize, maximize and close controls remain.
 No keyboard shortcuts are installed or changed.
 
-![Floating workspace titlebar controls](preview.png)
+![Floating workspace titlebar controls](previews/desktop.png)
 
 - Filled ◀ / ▶ symbols, with colors inherited from the current theme.
 - Move the clicked window without following it, including to empty workspaces.
@@ -63,10 +65,10 @@ omarchy plugin add https://github.com/Rockl0bster/omarchy-floating-controls.git 
 
 Open **Floating Controls** in the bar or tray, read the explanation, and choose
 **Install titlebar controls**. Choose both button sets, workspace arrows only,
-left/right half-screen buttons only, or no customization (the original buttons).
-No customization keeps the integration installed so it can be enabled again;
-uninstall removes the Hyprland integration. To change an installed setup, select
-another option and choose **Apply selection**. Installing the shell plugin alone does not modify
+left/right half-screen buttons only, or the default buttons only.
+Turn on **Extra titlebar in Chrome** to show the selected buttons above Chrome's
+tabs on floating workspaces. The switch defaults to off. Choose **Apply selection**
+to save changes. Installing the shell plugin alone does not modify
 Hyprland configuration. The button copies the runtime files to
 `~/.local/share/omarchy-floating-controls`, adds a Lua module link and one
 `require` in `~/.config/hypr/hyprland.lua`, creates a backup of that file,
@@ -94,7 +96,8 @@ The author's previous personal setup can be migrated with `--migrate-personal`;
 its original files remain available but its require is removed to avoid duplicate buttons.
 
 Manual selection: `python3 manage.py install --mode both`, `--mode workspace`,
-`--mode halves`, or `--mode none`. An update without `--mode` preserves the saved selection.
+`--mode halves`, or `--mode none`. Use `--chrome-titlebar` or `--no-chrome-titlebar`
+to set the Chrome option. Updates preserve settings omitted from the command.
 
 ### Ask a coding agent
 

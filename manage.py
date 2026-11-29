@@ -19,14 +19,13 @@ ANCHOR = 'require("default.hypr.toggles")'
 MODES = ('both', 'workspace', 'halves', 'none')
 
 
-def read_mode():
+def read_settings():
     path = DEST / 'settings.json'
-    if not path.exists():
-        return 'both'
-    mode = json.loads(path.read_text()).get('mode')
+    saved = json.loads(path.read_text()) if path.exists() else {'mode': 'both'}
+    mode = saved.get('mode')
     if mode not in MODES:
         raise ValueError('Invalid Floating Controls mode.')
-    return mode
+    return {'mode': mode, 'chrome_titlebar': saved.get('chrome_titlebar') is True}
 
 
 def edit(text, uninstall=False, migrate=False):
@@ -50,6 +49,7 @@ def main():
     parser.add_argument('action', choices=['install','uninstall','status'])
     parser.add_argument('--migrate-personal', action='store_true')
     parser.add_argument('--mode', choices=MODES)
+    parser.add_argument('--chrome-titlebar', action=argparse.BooleanOptionalAction)
     parser.add_argument('--json', action='store_true')
     args = parser.parse_args()
     old = CONFIG.read_text()
@@ -57,14 +57,18 @@ def main():
         active = any(line.strip() == LINE for line in old.splitlines())
         linked = MODULE.is_symlink() and MODULE.resolve() == DEST / 'hypr/floating-controls.lua'
         installed = active and linked and MODULE.is_file()
-        print(json.dumps({'installed': installed, 'mode': read_mode()}) if args.json
+        print(json.dumps({'installed': installed, **read_settings()}) if args.json
               else 'installed' if installed else 'not-installed')
         return
-    mode = args.mode or read_mode()
     settings = DEST / 'settings.json'
     previous_settings = settings.read_bytes() if settings.exists() else None
     new = edit(old, args.action == 'uninstall', args.migrate_personal)
     if args.action == 'install':
+        selection = read_settings()
+        if args.mode is not None:
+            selection['mode'] = args.mode
+        if args.chrome_titlebar is not None:
+            selection['chrome_titlebar'] = args.chrome_titlebar
         if not TITLEBARS.exists():
             raise SystemExit('Omarchy native titlebars are required.')
         if MODULE.exists() and not MODULE.is_symlink():
@@ -77,7 +81,7 @@ def main():
                 shutil.copytree(ROOT/name, DEST/name, dirs_exist_ok=True)
         if not MODULE.is_symlink():
             MODULE.symlink_to(DEST/'hypr/floating-controls.lua')
-        settings.write_text(json.dumps({'mode': mode}) + '\n')
+        settings.write_text(json.dumps(selection) + '\n')
     backup = CONFIG.with_name('hyprland.lua.backup-floating-controls-' + datetime.now().strftime('%Y%m%d-%H%M%S-%f'))
     shutil.copy2(CONFIG, backup)
     CONFIG.write_text(new)

@@ -28,19 +28,26 @@ class ModeTests(unittest.TestCase):
                     with patch.object(sys, 'argv', ['manage.py', *args]), contextlib.redirect_stdout(io.StringIO()) as out:
                         manage.main()
                     return out.getvalue()
+                settings = home / 'runtime' / 'settings.json'
+                settings.parent.mkdir()
+                settings.write_text('{"mode": "both"}\n')
+                self.assertFalse(json.loads(call('status', '--json'))['chrome_titlebar'])
                 for mode in manage.MODES:
                     call('install', '--mode', mode)
                     state = json.loads(call('status', '--json'))
-                    self.assertEqual(state, {'installed': True, 'mode': mode})
-                call('install', '--mode', 'halves')
+                    self.assertEqual(state, {'installed': True, 'mode': mode, 'chrome_titlebar': False})
+                call('install', '--mode', 'halves', '--chrome-titlebar')
                 call('install')
-                self.assertEqual(manage.read_mode(), 'halves')
+                self.assertEqual(manage.read_settings(), {'mode': 'halves', 'chrome_titlebar': True})
                 previous = config.read_text()
                 errors.return_value = 'invalid config'
                 with self.assertRaisesRegex(SystemExit, 'rolled back'):
-                    call('install', '--mode', 'workspace')
-                self.assertEqual(manage.read_mode(), 'halves')
+                    call('install', '--mode', 'workspace', '--no-chrome-titlebar')
+                self.assertEqual(manage.read_settings(), {'mode': 'halves', 'chrome_titlebar': True})
                 self.assertEqual(config.read_text(), previous)
+                errors.return_value = ''
+                call('install', '--no-chrome-titlebar')
+                self.assertEqual(manage.read_settings(), {'mode': 'halves', 'chrome_titlebar': False})
 
     @unittest.skipUnless(shutil.which('lua'), 'Lua interpreter required')
     def test_lua_registers_only_selected_buttons(self):
@@ -74,3 +81,30 @@ for _, icon in ipairs(buttons) do print(icon) end
                         ['lua','-',temp,str(manage.ROOT/'hypr/floating-controls.lua')],
                         input=script, text=True).splitlines()
                     self.assertEqual(actual, expected)
+
+    @unittest.skipUnless(shutil.which('lua'), 'Lua interpreter required')
+    def test_chrome_titlebar_keeps_other_omarchy_exclusions(self):
+        script = r'''
+local test_home, module_path = arg[1], arg[2]
+local getenv = os.getenv
+os.getenv = function(key) if key == "HOME" then return test_home end return getenv(key) end
+o = { self_framed_apps = [[(((google-)?[cC]hrom(e|ium)|[bB]rave-browser)|org\.gnome\.Papers)]] }
+hl = { plugin = { load = function() end } }
+dofile(module_path)
+print(o.self_framed_apps)
+'''
+        with tempfile.TemporaryDirectory() as temp:
+            settings = Path(temp) / '.local/share/omarchy-floating-controls/settings.json'
+            settings.parent.mkdir(parents=True)
+            for enabled in (False, True):
+                with self.subTest(chrome_titlebar=enabled):
+                    settings.write_text(json.dumps({'mode': 'none', 'chrome_titlebar': enabled}))
+                    pattern = subprocess.check_output(
+                        ['lua', '-', temp, str(manage.ROOT / 'hypr/floating-controls.lua')],
+                        input=script, text=True).strip()
+                    if enabled:
+                        self.assertNotRegex('google-chrome', pattern)
+                    else:
+                        self.assertRegex('google-chrome', pattern)
+                    for app in ('chromium', 'google-chromium', 'brave-browser', 'org.gnome.Papers'):
+                        self.assertRegex(app, pattern)
