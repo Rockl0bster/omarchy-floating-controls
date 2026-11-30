@@ -32,9 +32,9 @@ The shell plugin provides a setup panel; the titlebar controls themselves are
 a Hyprland Lua integration. The integration wraps native button registration and therefore depends on
 Omarchy’s titlebar API and loading order. Updates require compatibility checks.
 
-On monitors with different scale factors, the native titlebar plugin can change
-button glyph sizes when another floating window is created or resized. This was
-reproduced with scales 1.0 and 1.5 and is tracked in
+On earlier Omarchy versions, opening or resizing a floating window could change
+titlebar button icon sizes when monitors used different scale factors (observed
+at 1.0 and 1.5). This appears to be fixed in Omarchy 4.6 RC1. See
 [omarchy-hyprland-titlebars #18](https://github.com/omacom/omarchy-hyprland-titlebars/issues/18).
 
 ### Minimum width in floating mode
