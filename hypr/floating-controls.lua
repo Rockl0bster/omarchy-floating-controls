@@ -23,17 +23,19 @@ hl.plugin.load = function(path, ...)
     local bars = hl.plugin.hyprbars
     local add = bars.add_button
     bars.add_button = function(button)
+      -- Native shapes in Omarchy 4.6 RC3 draw larger than text glyphs.
+      local icon_size = button.shape and math.floor(button.size * 1.35 + 0.5) or button.size
       if button.icon == "□" and mode ~= "workspace" then
         local helper = os.getenv("HOME") .. "/.local/share/omarchy-floating-controls/bin/floating-controls-half"
-        add({ bg_color = button.bg_color, fg_color = button.fg_color, size = button.size, icon = "◧", action = "'" .. helper .. "' %WINDOW% right" })
+        add({ bg_color = button.bg_color, fg_color = button.fg_color, size = icon_size, icon = "◧", action = "'" .. helper .. "' %WINDOW% right" })
         add(button)
-        return add({ bg_color = button.bg_color, fg_color = button.fg_color, size = button.size, icon = "◨", action = "'" .. helper .. "' %WINDOW% left" })
+        return add({ bg_color = button.bg_color, fg_color = button.fg_color, size = icon_size, icon = "◨", action = "'" .. helper .. "' %WINDOW% left" })
       end
       if button.icon == "−" and mode ~= "halves" then
         local helper = os.getenv("HOME") .. "/.local/share/omarchy-floating-controls/bin/floating-controls-workspace"
         add(button)
-        add({ bg_color = button.bg_color, fg_color = button.fg_color, size = button.size, icon = "▶", action = "'" .. helper .. "' %WINDOW% next" })
-        return add({ bg_color = button.bg_color, fg_color = button.fg_color, size = button.size, icon = "◀", action = "'" .. helper .. "' %WINDOW% prev" })
+        add({ bg_color = button.bg_color, fg_color = button.fg_color, size = icon_size, icon = "▶", action = "'" .. helper .. "' %WINDOW% next" })
+        return add({ bg_color = button.bg_color, fg_color = button.fg_color, size = icon_size, icon = "◀", action = "'" .. helper .. "' %WINDOW% prev" })
       end
       return add(button)
     end

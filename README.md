@@ -7,7 +7,7 @@ Adds previous/next workspace and left/right half-screen buttons to Omarchy’s
 native titlebars. Existing minimize, maximize and close controls remain.
 No keyboard shortcuts are installed or changed.
 
-![Floating workspace titlebar controls](previews/desktop.png)
+![Floating Controls alongside the native Tile button in Omarchy 4.6 RC3](previews/desktop.png)
 
 - Filled ◀ / ▶ symbols, with colors inherited from the current theme.
 - Move the clicked window without following it, including to empty workspaces.

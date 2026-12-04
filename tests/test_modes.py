@@ -52,18 +52,29 @@ class ModeTests(unittest.TestCase):
     @unittest.skipUnless(shutil.which('lua'), 'Lua interpreter required')
     def test_lua_registers_only_selected_buttons(self):
         script = r'''
-local test_home, module_path = arg[1], arg[2]
+local test_home, module_path, style = arg[1], arg[2], arg[3]
 local getenv = os.getenv
 os.getenv = function(key) if key == "HOME" then return test_home end return getenv(key) end
 local buttons = {}
 hl = { plugin = {} }
 hl.plugin.load = function(path)
-  hl.plugin.hyprbars = { add_button = function(button) table.insert(buttons, button.icon) end }
+  hl.plugin.hyprbars = { add_button = function(button) table.insert(buttons, button) end }
 end
 dofile(module_path)
 hl.plugin.load("/usr/lib/omarchy-hyprland-titlebars/titlebars.so")
-for _, icon in ipairs({"□", "−", "×"}) do hl.plugin.hyprbars.add_button({icon = icon}) end
-for _, icon in ipairs(buttons) do print(icon) end
+local native = {
+  { icon = "□", size = 20 },
+  { icon = "−", size = 20 },
+  { icon = "×", size = 20 },
+}
+if style == "shape" then
+  native[1].shape = "maximize"
+  native[2].shape = "minimize"
+  native[3].shape = "close"
+  table.insert(native, 3, { icon = "◫", size = 20, shape = "tile" })
+end
+for _, button in ipairs(native) do hl.plugin.hyprbars.add_button(button) end
+for _, button in ipairs(buttons) do print(button.icon, button.size) end
 '''
         with tempfile.TemporaryDirectory() as temp:
             settings = Path(temp)/'.local/share/omarchy-floating-controls/settings.json'
@@ -77,10 +88,14 @@ for _, icon in ipairs(buttons) do print(icon) end
                 with self.subTest(mode=mode):
                     if mode:
                         settings.write_text(json.dumps({'mode': mode}))
-                    actual = subprocess.check_output(
-                        ['lua','-',temp,str(manage.ROOT/'hypr/floating-controls.lua')],
-                        input=script, text=True).splitlines()
-                    self.assertEqual(actual, expected)
+                    for style, custom_size in [('glyph', 20), ('shape', 27)]:
+                        with self.subTest(style=style):
+                            icons = [*expected[:-1], '◫', expected[-1]] if style == 'shape' else expected
+                            actual = subprocess.check_output(
+                                ['lua', '-', temp, str(manage.ROOT/'hypr/floating-controls.lua'), style],
+                                input=script, text=True).splitlines()
+                            sizes = [custom_size if icon in '◧◨▶◀' else 20 for icon in icons]
+                            self.assertEqual(actual, [f'{icon}\t{size}' for icon, size in zip(icons, sizes)])
 
     @unittest.skipUnless(shutil.which('lua'), 'Lua interpreter required')
     def test_chrome_titlebar_keeps_other_omarchy_exclusions(self):
