@@ -7,13 +7,22 @@ if settings then
   settings:close()
   local value = saved:match('"mode"%s*:%s*"([a-z]+)"')
   if value == "workspace" or value == "halves" or value == "none" then mode = value end
-  -- Omarchy reads this exclusion when it initializes floating-workspace titlebars.
-  if saved:match('"chrome_titlebar"%s*:%s*true%s*[,}]') and type(o.self_framed_apps) == "string" then
-    o.self_framed_apps = o.self_framed_apps:gsub(
-      "%(google%-%)%?%[cC%]hrom%(e|ium%)",
-      "(google-)?[cC]hromium",
-      1
-    )
+  -- Omarchy reads these exclusions when it initializes floating-workspace titlebars
+  -- (both o.self_framed_apps for no_bar=true and o.chromium_browsers for no_bar="csd").
+  local function allow_chrome_titlebars(pattern)
+    if type(pattern) ~= "string" then return pattern end
+    local updated = pattern:gsub("%(google%-%)%?%[cC%]hrom%(e|ium%)|", "", 1)
+    if updated == pattern then
+      updated = pattern:gsub("|%(google%-%)%?%[cC%]hrom%(e|ium%)", "", 1)
+    end
+    if updated == pattern then
+      updated = pattern:gsub("%(google%-%)%?%[cC%]hrom%(e|ium%)", "^$", 1)
+    end
+    return updated
+  end
+  if saved:match('"chrome_titlebar"%s*:%s*true%s*[,}]') and type(o) == "table" then
+    o.self_framed_apps = allow_chrome_titlebars(o.self_framed_apps)
+    o.chromium_browsers = allow_chrome_titlebars(o.chromium_browsers)
   end
 end
 local old_load = hl.plugin.load

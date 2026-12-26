@@ -66,9 +66,14 @@ omarchy plugin add https://github.com/Rockl0bster/omarchy-floating-controls.git 
 Open **Floating Controls** in the bar or tray, read the explanation, and choose
 **Install titlebar controls**. Choose both button sets, workspace arrows only,
 left/right half-screen buttons only, or the default buttons only.
-Turn on **Extra titlebar in Chrome** to show the selected buttons above Chrome's
-tabs on floating workspaces. The switch defaults to off. Choose **Apply selection**
-to save changes. Installing the shell plugin alone does not modify
+Turn on **Extra titlebar in Chrome & Chromium** to show the selected buttons above
+Chrome and Chromium tabs on floating workspaces even when the browser uses its
+own client-side frame. On Omarchy 4.6.3+, enabling Chrome/Chromium's own **Use
+system title bar and borders** option gives a single clean Hyprland titlebar
+without duplicate window buttons; turning this switch on forces the Hyprland
+titlebar across all Chrome and Chromium profiles automatically. The switch
+defaults to off. Choose **Apply selection** to save changes. Installing the shell
+plugin alone does not modify
 Hyprland configuration. The button copies the runtime files to
 `~/.local/share/omarchy-floating-controls`, adds a Lua module link and one
 `require` in `~/.config/hypr/hyprland.lua`, creates a backup of that file,

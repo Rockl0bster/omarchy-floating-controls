@@ -100,26 +100,50 @@ for _, button in ipairs(buttons) do print(button.icon, button.size) end
     @unittest.skipUnless(shutil.which('lua'), 'Lua interpreter required')
     def test_chrome_titlebar_keeps_other_omarchy_exclusions(self):
         script = r'''
-local test_home, module_path = arg[1], arg[2]
+local test_home, module_path, self_framed, chromium = arg[1], arg[2], arg[3], arg[4]
 local getenv = os.getenv
 os.getenv = function(key) if key == "HOME" then return test_home end return getenv(key) end
-o = { self_framed_apps = [[(((google-)?[cC]hrom(e|ium)|[bB]rave-browser)|org\.gnome\.Papers)]] }
+o = { self_framed_apps = self_framed, chromium_browsers = chromium }
 hl = { plugin = { load = function() end } }
 dofile(module_path)
 print(o.self_framed_apps)
+print(o.chromium_browsers)
 '''
+        omarchy_chromium = r'((google-)?[cC]hrom(e|ium)|[bB]rave-(browser|origin)|[mM]icrosoft-edge|Vivaldi-stable|helium)'
+        cases = [
+            (
+                r'(((google-)?[cC]hrom(e|ium)|[bB]rave-browser)|org\.gnome\.Papers)',
+                omarchy_chromium,
+                ('brave-browser', 'org.gnome.Papers'),
+                ('brave-browser', 'brave-origin', 'microsoft-edge', 'Vivaldi-stable', 'helium'),
+            ),
+            (
+                r'([bB]rave-browser|(google-)?[cC]hrom(e|ium))',
+                r'(google-)?[cC]hrom(e|ium)',
+                ('brave-browser',),
+                (),
+            ),
+        ]
         with tempfile.TemporaryDirectory() as temp:
             settings = Path(temp) / '.local/share/omarchy-floating-controls/settings.json'
             settings.parent.mkdir(parents=True)
-            for enabled in (False, True):
-                with self.subTest(chrome_titlebar=enabled):
-                    settings.write_text(json.dumps({'mode': 'none', 'chrome_titlebar': enabled}))
-                    pattern = subprocess.check_output(
-                        ['lua', '-', temp, str(manage.ROOT / 'hypr/floating-controls.lua')],
-                        input=script, text=True).strip()
-                    if enabled:
-                        self.assertNotRegex('google-chrome', pattern)
-                    else:
-                        self.assertRegex('google-chrome', pattern)
-                    for app in ('chromium', 'google-chromium', 'brave-browser', 'org.gnome.Papers'):
-                        self.assertRegex(app, pattern)
+            for self_framed, chromium, kept_self, kept_chromium in cases:
+                for enabled in (False, True):
+                    with self.subTest(self_framed=self_framed, chrome_titlebar=enabled):
+                        settings.write_text(json.dumps({'mode': 'none', 'chrome_titlebar': enabled}))
+                        out = subprocess.check_output(
+                            ['lua', '-', temp, str(manage.ROOT / 'hypr/floating-controls.lua'), self_framed, chromium],
+                            input=script, text=True).splitlines()
+                        self.assertEqual(len(out), 2)
+                        sf_pattern, ch_pattern = out
+                        for app in ('google-chrome', 'chrome', 'chromium', 'google-chromium'):
+                            if enabled:
+                                self.assertNotRegex(app, sf_pattern)
+                                self.assertNotRegex(app, ch_pattern)
+                            else:
+                                self.assertRegex(app, sf_pattern)
+                                self.assertRegex(app, ch_pattern)
+                        for app in kept_self:
+                            self.assertRegex(app, sf_pattern)
+                        for app in kept_chromium:
+                            self.assertRegex(app, ch_pattern)
