@@ -45,9 +45,11 @@ required (all included in stock Omarchy).
 
 - **Drag-to-edge snapping** builds `hypr-plugin/floating-controls-drag.cpp`
   locally using `g++` and `pkg-config` (Hyprland headers). Whenever Hyprland
-  updates, the background service detects the new Hyprland commit, rebuilds
-  `drag-<commit>.so` automatically, prunes old binaries, and reloads it — no
-  manual reinstall needed. If `g++` or headers are unavailable, all other features
+  or the helper source updates, the background service detects the new version,
+  rebuilds `drag-<commit>-<mtime>.so` automatically, updates `drag-active.path`
+  atomically, reloads the active binary, and prunes unused old binaries without
+  removing any `.so` still mapped in a running Hyprland session — no manual
+  reinstall needed. If `g++` or headers are unavailable, all other features
   (including the clickable `◫` Layout Picker) continue to work normally.
 - Workspace navigation supports Omarchy’s standard ten-slot monitor banks; it
   reads the current monitor mapping, including `XDG_STATE_HOME`.
@@ -69,10 +71,17 @@ omarchy plugin add https://github.com/Rockl0bster/omarchy-floating-controls.git 
 
 Open **Floating Controls** in the bar, choose the buttons and toggles you want,
 and click **Install controls** / **Apply selection**. Installing the shell plugin
-alone does not modify Hyprland configuration. Applying copies runtime files to
-`~/.local/share/omarchy-floating-controls`, links `~/.config/hypr/floating-controls.lua`,
-inserts one `require` in `~/.config/hypr/hyprland.lua` after backing it up,
-reloads Hyprland, and checks `hyprctl configerrors`.
+alone does not modify Hyprland configuration. First-time install copies runtime
+files to `~/.local/share/omarchy-floating-controls`, links
+`~/.config/hypr/floating-controls.lua`, syncs the drag helper, backs up and adds
+one `require` to `~/.config/hypr/hyprland.lua`, reloads Hyprland, and checks
+`hyprctl configerrors`. Subsequent setting changes only update
+`~/.local/share/omarchy-floating-controls/settings.json`, sync the drag helper,
+and reload Hyprland without rewriting `hyprland.lua` or creating redundant
+backups.
+
+To update from an earlier version, update the plugin in Omarchy, open the
+**Floating Controls** panel, and click **Apply selection**.
 
 To remove the integration, open the panel and choose **Uninstall integration**
 first, then run `omarchy plugin remove io.github.rockl0bster.floating-controls`.
