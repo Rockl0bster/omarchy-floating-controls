@@ -12,6 +12,8 @@ No keyboard shortcuts are installed or changed.
 
 ## Features (each configurable in the panel)
 
+<img src="previews/panel.png" alt="Floating Controls bar panel" width="360">
+
 - **Titlebar buttons:** Add filled ◀ / ▶ workspace arrows and/or ◨ / ◧ left/right
   half-screen buttons alongside Omarchy’s native controls (or keep default buttons only).
 - **Tile button (`◫`) behavior:** Keep Omarchy’s native **Tile** action,
