@@ -36,6 +36,8 @@ No keyboard shortcuts are installed or changed.
 - **Default to floating layout:** Sets Omarchy’s default workspace layout to
   floating (`Super + L` still switches individual workspaces).
 
+<img src="previews/picker.png" alt="Floating Controls layout picker" width="518">
+
 All actions are restricted to windows tagged by Omarchy’s floating workspace mode
 (`omarchy-floating-workspace`) and respect top bars, titlebars, borders, monitor
 rotation, and mixed scaling.
