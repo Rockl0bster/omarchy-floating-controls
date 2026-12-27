@@ -2,60 +2,64 @@
 
 <img src="logo.svg" alt="Floating Controls logo" width="96" height="96">
 
-Mouse-friendly window controls for Omarchy’s **floating workspace mode**.
-Adds previous/next workspace and left/right half-screen buttons to Omarchy’s
-native titlebars. Existing minimize, maximize and close controls remain.
+Mouse-driven window controls, edge snapping, layout picker, and Snap Assist for
+Omarchy’s **floating workspace mode**. Adds workspace arrows, half-screen buttons,
+a clickable layout picker, drag-to-edge snapping, magnetic edges, and optional
+Snap Assist — all controlled from a single bar panel with individual toggles.
 No keyboard shortcuts are installed or changed.
 
 ![Floating Controls alongside the native Tile button in Omarchy 4.6 RC3](previews/desktop.png)
 
-- Filled ◀ / ▶ symbols, with colors inherited from the current theme.
-- Move the clicked window without following it, including to empty workspaces.
-- Some apps retain a minimum width in floating mode and may occupy more than
-  half the screen, even if they can be narrower in tiling mode (see below).
-- Half-screen placement respects the top bar, titlebar, borders, rotation and scaling.
-- Actions are restricted to windows tagged by Omarchy’s floating workspace mode.
+## Features (each configurable in the panel)
+
+- **Titlebar buttons:** Add filled ◀ / ▶ workspace arrows and/or ◨ / ◧ left/right
+  half-screen buttons alongside Omarchy’s native controls (or keep default buttons only).
+- **Tile button (`◫`) behavior:** Keep Omarchy’s native **Tile** action,
+  repurpose `◫` into a clickable **Layout picker** (halves, ⅔+⅓, ⅓+⅔, thirds,
+  quarters, maximize — pure QML/Lua, no C++ required), or **Hide** `◫`.
+- **Drag-to-edge snapping:** Drag any floating window by its titlebar to a screen
+  edge or corner for a live theme-colored preview outline and snap on release.
+  Uses a tiny local Hyprland add-on (`hypr-plugin/floating-controls-drag.cpp`)
+  that **automatically rebuilds and reloads** whenever Hyprland updates.
+- **Top-edge layout picker:** Drag a floating titlebar to the top edge to pick
+  from 6 layouts (halves, ⅔+⅓, ⅓+⅔, thirds, quarters, maximize).
+- **Snap Assist (optional):** After snapping a floating window (via drag, layout
+  picker, or half-screen button), offers clickable live previews of your other
+  floating windows on that workspace to fill the remaining zone(s).
+- **Magnetic edges:** Enables Hyprland’s built-in `general.snap` while dragging
+  floating windows freely.
+- **Extra titlebar in Chrome & Chromium:** Shows the Hyprland titlebar above
+  Chrome and Chromium tabs on floating workspaces.
+- **Default to floating layout:** Sets Omarchy’s default workspace layout to
+  floating (`Super + L` still switches individual workspaces).
+
+All actions are restricted to windows tagged by Omarchy’s floating workspace mode
+(`omarchy-floating-workspace`) and respect top bars, titlebars, borders, monitor
+rotation, and mixed scaling.
 
 ## Requirements and limits
 
-This release targets Omarchy’s Lua configuration and native
-`omarchy-hyprland-titlebars` package. Python 3 and `hyprctl` are required.
-Workspace navigation currently supports Omarchy’s standard ten-slot monitor banks;
-it reads the current monitor mapping, including `XDG_STATE_HOME`. Custom workspace
-numbering is not yet supported. At the first/last slot the arrow does nothing.
-Only four visible workspace slots in a bar does not limit navigation to four.
-Compact-workspaces may renumber a workspace after a move; this extension does not
-change that plugin’s settings. Special workspaces and guest workspaces outside the
-monitor’s bank are excluded. Other titlebar extensions may conflict.
+This release targets Omarchy 4.6+ with Hyprland Lua configuration and native
+`omarchy-hyprland-titlebars`. Python 3, `hyprctl`, `socat`, and `setpriv` are
+required (all included in stock Omarchy).
 
-The shell plugin provides a setup panel; the titlebar controls themselves are
-a Hyprland Lua integration. The integration wraps native button registration and therefore depends on
-Omarchy’s titlebar API and loading order. Updates require compatibility checks.
-
-On earlier Omarchy versions, opening or resizing a floating window could change
-titlebar button icon sizes when monitors used different scale factors (observed
-at 1.0 and 1.5). This appears to be fixed in Omarchy 4.6 RC1. See
-[omarchy-hyprland-titlebars #18](https://github.com/omacom/omarchy-hyprland-titlebars/issues/18).
+- **Drag-to-edge snapping** builds `hypr-plugin/floating-controls-drag.cpp`
+  locally using `g++` and `pkg-config` (Hyprland headers). Whenever Hyprland
+  updates, the background service detects the new Hyprland commit, rebuilds
+  `drag-<commit>.so` automatically, prunes old binaries, and reloads it — no
+  manual reinstall needed. If `g++` or headers are unavailable, all other features
+  (including the clickable `◫` Layout Picker) continue to work normally.
+- Workspace navigation supports Omarchy’s standard ten-slot monitor banks; it
+  reads the current monitor mapping, including `XDG_STATE_HOME`.
+- The integration wraps native titlebar registration and therefore depends on
+  Omarchy’s titlebar API and loading order.
 
 ### Minimum width in floating mode
 
-Some windows cannot be resized to exactly half the screen in floating mode,
-even though the same app can be narrower in tiling mode. Size constraints may
-be handled differently between the two modes; a width observed in floating mode
-should not be treated as an absolute limit of the app’s interface.
-
-For example, in our desktop test Meeting Recorder stayed at 820 logical pixels
-wide when the half-screen button requested a 596-pixel client area on a portrait
-monitor. The user reported that the same app becomes narrower in tiling mode.
-We have not yet verified whether overriding its floating-mode size constraint
-preserves the full interface correctly.
-
-Floating Controls currently does not override these constraints. After resizing,
-it uses the accepted window width to anchor the window to the requested outer
-screen edge. A window wider than half the screen therefore extends into the
-other half rather than past the screen edge. A window wider than the entire
-usable screen still cannot fit. This edge-placement behavior is included in
-version 1.0.
+Some Wayland apps enforce a minimum width in floating mode wider than half a
+screen. Floating Controls does not override those constraints; instead, it
+re-anchors right-aligned windows against the outer screen edge so they stay
+inside the monitor.
 
 ## Install from Omarchy
 
@@ -63,26 +67,17 @@ version 1.0.
 omarchy plugin add https://github.com/Rockl0bster/omarchy-floating-controls.git --enable
 ```
 
-Open **Floating Controls** in the bar or tray, read the explanation, and choose
-**Install titlebar controls**. Choose both button sets, workspace arrows only,
-left/right half-screen buttons only, or the default buttons only.
-Turn on **Extra titlebar in Chrome & Chromium** to show the selected buttons
-above Chrome and Chromium tabs on floating workspaces. The switch defaults to
-off. Choose **Apply selection** to save changes. Installing the shell plugin
-alone does not modify
-Hyprland configuration. The button copies the runtime files to
-`~/.local/share/omarchy-floating-controls`, adds a Lua module link and one
-`require` in `~/.config/hypr/hyprland.lua`, creates a backup of that file,
-reloads Hyprland and checks for configuration errors. A conflicting personal
-titlebar customization is not replaced automatically.
+Open **Floating Controls** in the bar, choose the buttons and toggles you want,
+and click **Install controls** / **Apply selection**. Installing the shell plugin
+alone does not modify Hyprland configuration. Applying copies runtime files to
+`~/.local/share/omarchy-floating-controls`, links `~/.config/hypr/floating-controls.lua`,
+inserts one `require` in `~/.config/hypr/hyprland.lua` after backing it up,
+reloads Hyprland, and checks `hyprctl configerrors`.
 
 To remove the integration, open the panel and choose **Uninstall integration**
 first, then run `omarchy plugin remove io.github.rockl0bster.floating-controls`.
-Removing only the shell plugin leaves the separately installed titlebar
-integration in place; re-add the plugin and use its remove button, or use the
-manual uninstall command below. The runtime copy and backups are retained.
 
-## Manual install
+## Manual install / CLI options
 
 ```sh
 git clone https://github.com/Rockl0bster/omarchy-floating-controls.git
@@ -90,46 +85,23 @@ cd omarchy-floating-controls
 python3 manage.py install
 ```
 
-No sudo. Both installation methods copy runtime files to `~/.local/share/omarchy-floating-controls`,
-links a Lua module under `~/.config/hypr`, backs up `hyprland.lua`, and inserts one
-require before the Omarchy toggles import. Installation can be repeated.
-The author's previous personal setup can be migrated with `--migrate-personal`;
-its original files remain available but its require is removed to avoid duplicate buttons.
-
-Manual selection: `python3 manage.py install --mode both`, `--mode workspace`,
-`--mode halves`, or `--mode none`. Use `--chrome-titlebar` or `--no-chrome-titlebar`
-to set the Chrome option. Updates preserve settings omitted from the command.
-
-### Ask a coding agent
-
-You can also ask your coding agent to create a similar setup for you.
-For example, copy this prompt:
-
-```text
-In Omarchy's floating workspace mode, add titlebar buttons that move the clicked
-window to the previous or next workspace without following it, plus buttons that
-place the window on the left or right half of the screen. Keep the existing
-minimize, maximize, and close buttons, and do not change keyboard shortcuts.
-Respect monitor scaling, screen edges, and the bar. Check my existing setup,
-back up any configuration you change, and verify Hyprland after applying it.
-Do not overwrite conflicting personal customizations.
-```
-
-Use this prompt at your own risk.
-Creating a similar setup with a coding agent will likely use more tokens than
-installing this repository and may therefore cost more.
-
-## Manual update / remove
+Optional flags (omitted settings are preserved across updates):
+- `--mode both|workspace|halves|none`
+- `--tile-button tile|picker|hide`
+- `--drag-snap` / `--no-drag-snap`
+- `--top-picker` / `--no-top-picker`
+- `--snap-assist` / `--no-snap-assist`
+- `--magnetic-snap` / `--no-magnetic-snap`
+- `--chrome-titlebar` / `--no-chrome-titlebar`
+- `--default-floating` / `--no-default-floating`
 
 ```sh
+# Update:
 git pull --ff-only
 python3 manage.py install
-# Remove integration and restore native controls:
+# Uninstall integration:
 python3 manage.py uninstall
 ```
-
-Removal preserves runtime files and backups for recovery, removes only our import
-and symlink, and does not reactivate the old personal customization.
 
 ## Development
 
@@ -137,7 +109,12 @@ and symlink, and does not reactivate the old personal customization.
 python3 -m unittest discover -s tests -v
 ```
 
-Testing on multiple physical screens, theme changes and real pointer interactions
-is part of the release checklist. Mock tests do not replace this visual validation.
+## Credits & License
 
 MIT license. Uses Omarchy’s installed titlebar plugin; does not bundle its native code.
+
+Drag-to-edge snapping, layout picker geometry, Snap Assist flow, bounded `hyprctl`
+queuing, and the minimal Hyprland drag event add-on are adapted from
+[BassSnap](https://github.com/iamMrBass/BassSnap) by `iamMrBass` (MIT license),
+tailored for Omarchy’s floating workspace mode, rotated multi-monitor layouts,
+clickable titlebar picker, and automatic rebuilds after Hyprland updates.

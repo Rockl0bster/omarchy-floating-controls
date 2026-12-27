@@ -2,14 +2,17 @@
   "schemaVersion": 1,
   "id": "io.github.rockl0bster.floating-controls",
   "name": "Floating Controls",
-  "version": "1.2.2",
+  "version": "2.0.0",
   "author": "Rockl0bster",
-  "description": "Add workspace and half-screen controls to floating window titlebars.",
-  "kinds": ["bar-widget"],
-  "entryPoints": { "barWidget": "Panel.qml" },
+  "description": "Mouse-driven controls, edge snapping, layout picker, and Snap Assist for Omarchy's floating workspace mode.",
+  "kinds": ["service", "bar-widget"],
+  "entryPoints": {
+    "service": "Service.qml",
+    "barWidget": "Panel.qml"
+  },
   "barWidget": {
     "displayName": "Floating Controls",
-    "description": "Set up or remove floating window titlebar controls.",
+    "description": "Configure floating window titlebar buttons, edge snapping, layout picker, and Snap Assist.",
     "category": "System",
     "allowMultiple": false,
     "defaultSection": "right"
