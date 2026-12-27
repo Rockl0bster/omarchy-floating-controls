@@ -184,14 +184,49 @@ Panel {
             }
           }
 
-          Text {
+          RowLayout {
             width: parent.width
-            textFormat: Text.PlainText
-            color: root.panelForeground
-            font.family: root.panelFontFamily
-            font.pixelSize: Style.font.bodySmall
-            font.bold: true
-            text: strings.t("tile_button_label")
+            spacing: Style.space(6)
+            Text {
+              Layout.alignment: Qt.AlignVCenter
+              textFormat: Text.PlainText
+              color: root.panelForeground
+              font.family: root.panelFontFamily
+              font.pixelSize: Style.font.bodySmall
+              font.bold: true
+              text: strings.t("tile_button_label")
+            }
+            // Matches Omarchy's native titlebar "tile" vector shape (left pane + two stacked right panes).
+            Item {
+              id: tileButtonGlyph
+              readonly property int sz: Math.max(12, Math.round(Style.font.bodySmall * 0.95))
+              Layout.alignment: Qt.AlignVCenter
+              Layout.preferredWidth: sz
+              Layout.preferredHeight: sz
+              implicitWidth: sz
+              implicitHeight: sz
+              Rectangle {
+                anchors.fill: parent
+                color: "transparent"
+                border.width: 1.5
+                border.color: root.panelForeground
+              }
+              Rectangle {
+                x: Math.round(parent.width / 2) - 1
+                y: 0
+                width: 1.5
+                height: parent.height
+                color: root.panelForeground
+              }
+              Rectangle {
+                x: Math.round(parent.width / 2)
+                y: Math.round(parent.height / 2) - 1
+                width: parent.width - x
+                height: 1.5
+                color: root.panelForeground
+              }
+            }
+            Item { Layout.fillWidth: true }
           }
 
           RowLayout {

@@ -16,9 +16,10 @@ No keyboard shortcuts are installed or changed.
 
 - **Titlebar buttons:** Add filled ◀ / ▶ workspace arrows and/or ◨ / ◧ left/right
   half-screen buttons alongside Omarchy’s native controls (or keep default buttons only).
-- **Tile button (`◫`) behavior:** Keep Omarchy’s native **Tile** action,
-  repurpose `◫` into a clickable **Layout picker** (halves, ⅔+⅓, ⅓+⅔, thirds,
-  quarters, maximize — pure QML/Lua, no C++ required), or **Hide** `◫`.
+- **Tile button behavior:** Keep Omarchy’s native **Tile** action,
+  repurpose the tile button into a clickable **Layout picker** (halves, ⅔+⅓,
+  ⅓+⅔, thirds, quarters, maximize — pure QML/Lua, no C++ required), or
+  **Hide** it.
 - **Drag-to-edge snapping:** Drag any floating window by its titlebar to a screen
   edge or corner for a live theme-colored preview outline and snap on release.
   Uses a tiny local Hyprland add-on (`hypr-plugin/floating-controls-drag.cpp`)
@@ -52,7 +53,7 @@ required (all included in stock Omarchy).
   atomically, reloads the active binary, and prunes unused old binaries without
   removing any `.so` still mapped in a running Hyprland session — no manual
   reinstall needed. If `g++` or headers are unavailable, all other features
-  (including the clickable `◫` Layout Picker) continue to work normally.
+  (including the clickable Layout Picker) continue to work normally.
 - Workspace navigation supports Omarchy’s standard ten-slot monitor banks; it
   reads the current monitor mapping, including `XDG_STATE_HOME`.
 - The integration wraps native titlebar registration and therefore depends on
